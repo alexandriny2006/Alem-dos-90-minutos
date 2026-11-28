@@ -47,7 +47,7 @@ router.post("/comentarios", function (req, res) {
     painelController.publicarComentario(req, res);
 });
 
-router.delete("/comentarios/:idUsuario", function (req, res) {
+router.delete("/comentarios/:idComentario", function (req, res) {
     painelController.apagarComentario(req, res);
 });
 

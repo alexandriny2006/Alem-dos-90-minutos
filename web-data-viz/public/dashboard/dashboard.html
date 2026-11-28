@@ -202,28 +202,15 @@
       <section class="panel">
         <h2>Seu comentário</h2>
         <p class="sub">
-          Cada pessoa tem um único comentário, de até 250 caracteres. Você pode
-          editar ou apagar o seu.
+          Escreva quantos comentários quiser, de até 250 caracteres cada. Você pode apagar os seus.
         </p>
 
-        <div id="cForm">
+        <div>
           <textarea id="cTexto" maxlength="250" placeholder="Escreva algo sobre a sua experiência…" oninput="contarLetras()"></textarea>
           <div class="cnt">
             <span id="cContador">0/250</span>
             <button class="button" type="button" onclick="publicarComentario()">
               Publicar comentário
-            </button>
-          </div>
-        </div>
-
-        <div class="aviso" id="cAviso">
-          <p>Comentário publicado. Você só pode ter um.</p>
-          <div class="acoes">
-            <button class="button" type="button" onclick="editarComentario()">
-              Editar comentário
-            </button>
-            <button class="button contorno" type="button" onclick="apagarComentario()">
-              Apagar comentário
             </button>
           </div>
         </div>
@@ -252,9 +239,8 @@
     <script>
       var idUsuario = sessionStorage.ID_USUARIO;
 
+      nomeUsuario.innerHTML = "Bem-vindo, " + limpar(sessionStorage.NOME_USUARIO);
 
-      nomeUsuario.innerHTML = "Bem-vindo, " +limpar(sessionStorage.NOME_USUARIO);
-      
       var significados = ["Autoconhecimento", "Crescimento profissional", "Propósito", "Conexão com pessoas", "Liberdade"];
       var votosSig = [0, 0, 0, 0, 0];
       var votoIndividualSig = [0, 0, 0, 0, 0];
@@ -267,9 +253,6 @@
       var votosComp = [0, 0, 0, 0, 0, 0];
       var minhasComp = [false, false, false, false, false, false];
 
-      var comentarios = [];
-      var meuTexto = "";
-
       var graficoSig = new Chart(document.getElementById("sigCanvas"), {
         type: "bar",
         data: {
@@ -281,25 +264,16 @@
         },
         options: {
           maintainAspectRatio: false,
-          scales: {
-            x: { stacked: true },
-            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
-          },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
         },
       });
 
+      var branco = "rgba(255, 255, 255, 0.2)";
       var graficoRadar = new Chart(document.getElementById("radarCanvas"), {
         type: "radar",
         data: {
           labels: nomesHab,
-          datasets: [
-            {
-              label: "Minhas habilidades",
-              data: notas,
-              backgroundColor: "rgba(51, 69, 18, 0.35)",
-              borderColor: "#334512",
-            },
-          ],
+          datasets: [{ label: "Minhas habilidades", data: notas, backgroundColor: "rgba(51, 69, 18, 0.35)", borderColor: "#334512" }],
         },
         options: {
           maintainAspectRatio: false,
@@ -309,13 +283,80 @@
               min: 0,
               max: 100,
               ticks: { display: false },
-              grid: { color: "rgba(255, 255, 255, 0.2)" },
-              angleLines: { color: "rgba(255, 255, 255, 0.2)" },
+              grid: { color: branco },
+              angleLines: { color: branco },
               pointLabels: { color: "white" },
             },
           },
         },
       });
+
+      function limpar(texto) {
+        return texto.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      }
+
+      function contar(lista) {
+        return lista.filter(function (marcado) {
+          return marcado;
+        }).length;
+      }
+
+      function buscar(url, depois) {
+        fetch(url)
+          .then(function (res) {
+            return res.json();
+          })
+          .then(depois);
+      }
+
+      function preencher(destino, nomes, dados, campo) {
+        for (var i = 0; i < nomes.length; i++) {
+          var item = dados.find(function (registro) {
+            return registro.nome == nomes[i];
+          });
+          destino[i] = 0;
+          if (item) {
+            destino[i] = Number(item[campo]);
+          }
+        }
+      }
+
+      function marcar(destino, prefixo, nomes, dados) {
+        for (var i = 0; i < nomes.length; i++) {
+          destino[i] = dados.some(function (registro) {
+            return registro.nome == nomes[i];
+          });
+          document.getElementById(prefixo + i).checked = destino[i];
+        }
+      }
+
+      function marcados(prefixo, nomes) {
+        var lista = [];
+        for (var i = 0; i < nomes.length; i++) {
+          if (document.getElementById(prefixo + i).checked) {
+            lista.push(nomes[i]);
+          }
+        }
+        return lista;
+      }
+
+      function enviar(url, corpo, aviso, mensagemErro) {
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo),
+        })
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error(mensagemErro);
+            }
+            aviso.style.display = "block";
+            carregarDashboard();
+          })
+          .catch(function (erro) {
+            alert(erro.message);
+          });
+      }
 
       function atualizarGraficoSignificado() {
         var comunidade = votosSig.slice();
@@ -372,166 +413,72 @@
           k1s.innerHTML = nomesHab[maiorIndice];
         }
 
-        var quantas = 0;
-        for (var j = 0; j < minhasComp.length; j++) {
-          if (minhasComp[j]) {
-            quantas++;
-          }
-        }
-
-        k2.innerHTML = quantas;
+        k2.innerHTML = contar(minhasComp);
         k2s.innerHTML = "de " + competencias.length + " disponíveis";
 
-        var quantasSig = 0;
-        for (var k = 0; k < minhasSig.length; k++) {
-          if (minhasSig[k]) {
-            quantasSig++;
-          }
-        }
-
-        k3.innerHTML = quantasSig;
+        k3.innerHTML = contar(minhasSig);
         k3s.innerHTML = "de " + significados.length + " disponíveis";
       }
 
       function carregarDashboard() {
-        fetch("/painel/significados")
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            for (var i = 0; i < significados.length; i++) {
-              var item = dados.find(function (registro) {
-                return registro.nome == significados[i];
-              });
-              votosSig[i] = 0;
-              if (item) {
-                votosSig[i] = Number(item.votos);
-              }
-            }
-            atualizarGraficoSignificado();
-          });
+        buscar("/painel/significados", function (dados) {
+          preencher(votosSig, significados, dados, "votos");
+          atualizarGraficoSignificado();
+        });
 
-        fetch("/painel/competencias")
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            for (var i = 0; i < competencias.length; i++) {
-              var item = dados.find(function (registro) {
-                return registro.nome == competencias[i];
-              });
-              votosComp[i] = 0;
-              if (item) {
-                votosComp[i] = Number(item.media);
-              }
-            }
-            atualizarGraficoCompetencias();
-          });
+        buscar("/painel/competencias", function (dados) {
+          preencher(votosComp, competencias, dados, "media");
+          atualizarGraficoCompetencias();
+        });
 
-        fetch("/painel/significados/" + idUsuario)
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            for (var i = 0; i < significados.length; i++) {
-              minhasSig[i] = dados.some(function (registro) {
-                return registro.nome == significados[i];
-              });
-              document.getElementById("s" + i).checked = minhasSig[i];
-            }
-            if (dados.length > 0) {
-              sigAviso.style.display = "block";
-            }
-            atualizarGraficoSignificado();
-            atualizarKPIs();
-          });
+        buscar("/painel/significados/" + idUsuario, function (dados) {
+          marcar(minhasSig, "s", significados, dados);
+          if (dados.length > 0) {
+            sigAviso.style.display = "block";
+          }
+          atualizarGraficoSignificado();
+          atualizarKPIs();
+        });
 
-        fetch("/painel/habilidades/" + idUsuario)
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            for (var i = 0; i < nomesHab.length; i++) {
-              var item = dados.find(function (registro) {
-                return registro.nome == nomesHab[i];
-              });
-              notas[i] = 0;
-              document.getElementById("h" + i).value = "";
-              if (item) {
-                notas[i] = Number(item.nivel);
-                document.getElementById("h" + i).value = item.nivel;
-              }
+        buscar("/painel/habilidades/" + idUsuario, function (dados) {
+          for (var i = 0; i < nomesHab.length; i++) {
+            var item = dados.find(function (registro) {
+              return registro.nome == nomesHab[i];
+            });
+            notas[i] = 0;
+            document.getElementById("h" + i).value = "";
+            if (item) {
+              notas[i] = Number(item.nivel);
+              document.getElementById("h" + i).value = item.nivel;
             }
-            graficoRadar.update();
-            atualizarKPIs();
-          });
+          }
+          graficoRadar.update();
+          atualizarKPIs();
+        });
 
-        fetch("/painel/competencias/" + idUsuario)
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            for (var i = 0; i < competencias.length; i++) {
-              minhasComp[i] = dados.some(function (registro) {
-                return registro.nome == competencias[i];
-              });
-              document.getElementById("c" + i).checked = minhasComp[i];
-            }
-            atualizarGraficoCompetencias();
-            atualizarKPIs();
-          });
+        buscar("/painel/competencias/" + idUsuario, function (dados) {
+          marcar(minhasComp, "c", competencias, dados);
+          atualizarGraficoCompetencias();
+          atualizarKPIs();
+        });
 
-        fetch("/painel/comentarios")
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (dados) {
-            comentarios = dados;
-
-            for (var i = 0; i < comentarios.length; i++) {
-              if (comentarios[i].idUsuario == idUsuario) {
-                meuTexto = comentarios[i].texto;
-                cForm.style.display = "none";
-                cAviso.style.display = "block";
-              }
-            }
-
-            mostrarComentarios();
-          });
+        buscar("/painel/comentarios", mostrarComentarios);
       }
 
       function enviarSignificado() {
-        var selecionados = [];
-
-        for (var i = 0; i < significados.length; i++) {
-          if (document.getElementById("s" + i).checked) {
-            selecionados.push(significados[i]);
-          }
-        }
+        var selecionados = marcados("s", significados);
 
         if (selecionados.length == 0) {
           alert("Marque pelo menos uma opção antes de enviar");
           return;
         }
 
-        fetch("/painel/significados", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            idUsuarioServer: idUsuario,
-            significadosServer: selecionados,
-          }),
-        })
-          .then(function (res) {
-            if (!res.ok) {
-              throw new Error("Não foi possível salvar o significado.");
-            }
-            sigAviso.style.display = "block";
-            carregarDashboard();
-          })
-          .catch(function (erro) {
-            alert(erro.message);
-          });
+        enviar(
+          "/painel/significados",
+          { idUsuarioServer: idUsuario, significadosServer: selecionados },
+          sigAviso,
+          "Não foi possível salvar o significado."
+        );
       }
 
       function mudouHabilidade() {
@@ -562,69 +509,35 @@
           lista.push({ nome: nomesHab[i], nivel: notas[i] });
         }
 
-        fetch("/painel/habilidades", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            idUsuarioServer: idUsuario,
-            habilidadesServer: lista,
-          }),
-        })
-          .then(function (res) {
-            if (!res.ok) {
-              throw new Error("Não foi possível salvar suas habilidades.");
-            }
-            sAviso.style.display = "block";
-            carregarDashboard();
-          })
-          .catch(function (erro) {
-            alert(erro.message);
-          });
+        enviar(
+          "/painel/habilidades",
+          { idUsuarioServer: idUsuario, habilidadesServer: lista },
+          sAviso,
+          "Não foi possível salvar suas habilidades."
+        );
       }
 
       function enviarCompetencias() {
-        var selecionadas = [];
-
-        for (var i = 0; i < competencias.length; i++) {
-          if (document.getElementById("c" + i).checked) {
-            selecionadas.push(competencias[i]);
-          }
-        }
+        var selecionadas = marcados("c", competencias);
 
         if (selecionadas.length == 0) {
           alert("Marque pelo menos uma competência antes de enviar");
           return;
         }
 
-        fetch("/painel/competencias", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            idUsuarioServer: idUsuario,
-            competenciasServer: selecionadas,
-          }),
-        })
-          .then(function (res) {
-            if (!res.ok) {
-              throw new Error("Não foi possível salvar as competências.");
-            }
-            compAviso.style.display = "block";
-            carregarDashboard();
-          })
-          .catch(function (erro) {
-            alert(erro.message);
-          });
-      }
-
-      function limpar(texto) {
-        return texto.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        enviar(
+          "/painel/competencias",
+          { idUsuarioServer: idUsuario, competenciasServer: selecionadas },
+          compAviso,
+          "Não foi possível salvar as competências."
+        );
       }
 
       function contarLetras() {
         cContador.innerHTML = cTexto.value.length + "/250";
       }
 
-      function mostrarComentarios() {
+      function mostrarComentarios(comentarios) {
         var html = "";
 
         if (comentarios.length == 0) {
@@ -632,10 +545,15 @@
         }
 
         for (var i = 0; i < comentarios.length; i++) {
+          var botao = "";
+          if (comentarios[i].idUsuario == idUsuario) {
+            botao = '<button class="button" onclick="apagarComentario(' + comentarios[i].idComentario + ')">Apagar</button>';
+          }
+
           html +=
             '<div class="cm"><b>' + limpar(comentarios[i].nome) + "</b><small>" +
             comentarios[i].data + "</small><div>" +
-            limpar(comentarios[i].texto) + "</div></div>";
+            limpar(comentarios[i].texto) + "</div>" + botao + "</div>";
         }
 
         cLista2.innerHTML = html;
@@ -652,18 +570,14 @@
         fetch("/painel/comentarios", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            idUsuarioServer: idUsuario,
-            textoServer: texto,
-          }),
+          body: JSON.stringify({ idUsuarioServer: idUsuario, textoServer: texto }),
         })
           .then(function (res) {
             if (!res.ok) {
-              throw new Error("Não foi possível publicar. Talvez você já tenha um comentário.");
+              throw new Error("Não foi possível publicar o comentário.");
             }
-            meuTexto = texto;
-            cForm.style.display = "none";
-            cAviso.style.display = "block";
+            cTexto.value = "";
+            contarLetras();
             carregarDashboard();
           })
           .catch(function (erro) {
@@ -671,35 +585,17 @@
           });
       }
 
-      function removerMeuComentario() {
-        fetch("/painel/comentarios/" + idUsuario, { method: "DELETE" })
+      function apagarComentario(idComentario) {
+        fetch("/painel/comentarios/" + idComentario, { method: "DELETE" })
           .then(function (res) {
             if (!res.ok) {
               throw new Error("Não foi possível apagar o comentário.");
             }
-            comentarios = comentarios.filter(function (comentario) {
-              return comentario.idUsuario != idUsuario;
-            });
-            cForm.style.display = "block";
-            cAviso.style.display = "none";
-            mostrarComentarios();
+            carregarDashboard();
           })
           .catch(function (erro) {
             alert(erro.message);
           });
-      }
-
-      function editarComentario() {
-        var antigo = meuTexto;
-        removerMeuComentario();
-        cTexto.value = antigo;
-        contarLetras();
-      }
-
-      function apagarComentario() {
-        removerMeuComentario();
-        cTexto.value = "";
-        contarLetras();
       }
 
       carregarDashboard();

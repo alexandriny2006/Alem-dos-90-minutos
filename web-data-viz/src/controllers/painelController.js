@@ -186,9 +186,7 @@ function publicarComentario(req, res) {
                 res.json(resultado);
             })
             .catch(function (erro) {
-                if (erro.code == "ER_DUP_ENTRY") {
-                    res.status(409).send("Você já tem um comentário. Apague o atual para publicar outro.");
-                } else if (erro.code == "ER_NO_REFERENCED_ROW_2") {
+                if (erro.code == "ER_NO_REFERENCED_ROW_2") {
                     res.status(404).send("Usuário não encontrado!");
                 } else {
                     responderErro(res, "Houve um erro ao publicar o comentário! Erro: ", erro);
@@ -198,12 +196,12 @@ function publicarComentario(req, res) {
 }
 
 function apagarComentario(req, res) {
-    var idUsuario = req.params.idUsuario;
+    var idComentario = req.params.idComentario;
 
-    if (isNaN(idUsuario)) {
-        res.status(400).send("O id do usuário é inválido!");
+    if (isNaN(idComentario)) {
+        res.status(400).send("O id do comentário é inválido!");
     } else {
-        painelModel.apagarComentario(idUsuario)
+        painelModel.apagarComentario(idComentario)
             .then(function (resultado) {
                 res.json(resultado);
             })

@@ -127,7 +127,8 @@ function enviarCompetencias(idUsuario, nomes) {
 function listarComentarios() {
     console.log("ACESSEI O PAINEL MODEL \n function listarComentarios()");
     var instrucaoSql = `
-        SELECT c.fkUsuario AS idUsuario,
+        SELECT c.idComentario,
+               c.fkUsuario AS idUsuario,
                u.nome,
                c.texto,
                DATE_FORMAT(c.data_publicacao, '%d/%m/%Y') AS data
@@ -147,12 +148,12 @@ function publicarComentario(idUsuario, texto) {
     return database.executar(instrucaoSql, [texto, idUsuario]);
 }
 
-function apagarComentario(idUsuario) {
-    console.log("ACESSEI O PAINEL MODEL \n function apagarComentario():", idUsuario);
+function apagarComentario(idComentario) {
+    console.log("ACESSEI O PAINEL MODEL \n function apagarComentario():", idComentario);
     var instrucaoSql = `
-        DELETE FROM comentario WHERE fkUsuario = ?;
+        DELETE FROM comentario WHERE idComentario = ?;
     `;
-    return database.executar(instrucaoSql, [idUsuario]);
+    return database.executar(instrucaoSql, [idComentario]);
 }
 
 module.exports = {

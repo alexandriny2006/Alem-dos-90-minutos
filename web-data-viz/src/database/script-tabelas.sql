@@ -1,7 +1,3 @@
--- Arquivo de apoio, caso você queira criar tabelas como as aqui criadas para a API funcionar.
--- Você precisa executar os comandos no banco de dados para criar as tabelas,
--- ter este arquivo aqui não significa que a tabela em seu BD estará como abaixo!
-
 CREATE DATABASE alemDos90Minutos;
 USE alemDos90Minutos;
 
@@ -33,7 +29,7 @@ CREATE TABLE comentario(
   idComentario INT PRIMARY KEY AUTO_INCREMENT,
   texto VARCHAR(250),
   data_publicacao DATE,
-  fkUsuario INT UNIQUE,
+  fkUsuario INT,
   FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario)
 );
 
