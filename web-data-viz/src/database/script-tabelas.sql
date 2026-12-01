@@ -101,8 +101,7 @@ JOIN usuario u ON u.idUsuario = uc.fkUsuario
 JOIN competencia c ON c.idCompetencia = uc.fkCompetencia
 ORDER BY u.idUsuario, c.idCompetencia;
 
-
-SELECT c.nome,
+CREATE VIEW view_media AS SELECT c.nome,
        COUNT(uc.fkUsuario) AS votos,
        ROUND(AVG(uc.fkUsuario IS NOT NULL) * 100, 1) AS media
 FROM competencia c
@@ -112,3 +111,6 @@ LEFT JOIN usuario_competencia uc
     AND uc.fkCompetencia = c.idCompetencia
 GROUP BY c.idCompetencia, c.nome
 ORDER BY c.idCompetencia;
+
+
+select * from view_media;
