@@ -239,7 +239,7 @@
     <script>
       var idUsuario = sessionStorage.ID_USUARIO;
 
-      nomeUsuario.innerHTML = "Bem-vindo, " + limpar(sessionStorage.NOME_USUARIO);
+      nomeUsuario.innerHTML = "Bem-vindo, " + sessionStorage.NOME_USUARIO;
 
       var significados = ["Autoconhecimento", "Crescimento profissional", "Propósito", "Conexão com pessoas", "Liberdade"];
       var votosSig = [0, 0, 0, 0, 0];
@@ -290,10 +290,6 @@
           },
         },
       });
-
-      function limpar(texto) {
-        return texto.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-      }
 
       function contar(lista) {
         return lista.filter(function (marcado) {
@@ -551,9 +547,9 @@
           }
 
           html +=
-            '<div class="cm"><b>' + limpar(comentarios[i].nome) + "</b><small>" +
-            comentarios[i].data + "</small><div>" +
-            limpar(comentarios[i].texto) + "</div>" + botao + "</div>";
+            '<div class="cm"><b>' + comentarios[i].nome + "</b><small>" +
+              comentarios[i].data + "</small><div>" +
+              comentarios[i].texto + "</div>" + botao + "</div>";
         }
 
         cLista2.innerHTML = html;
